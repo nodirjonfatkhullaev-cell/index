@@ -3,11 +3,10 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Siz uchun maxsus savol! ❤️</title>
+    <title>Siz uchun so'rovnoma! ❤️</title>
     <style>
         body {
             font-family: 'Arial', sans-serif;
-            /* Romantik chiroyli pushti gradient fon */
             background: linear-gradient(135deg, #ff9a9e 0%, #fecfef 99%, #fecfef 100%);
             height: 100vh;
             display: flex;
@@ -18,7 +17,6 @@
             position: relative;
         }
 
-        /* Orqa fondagi suzib yuruvchi yurakchalar uchun */
         .heart {
             position: absolute;
             color: rgba(255, 255, 255, 0.4);
@@ -50,6 +48,10 @@
             margin-bottom: 30px;
             font-size: 24px;
             line-height: 1.4;
+            min-height: 70px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
         }
 
         .btn-container {
@@ -83,21 +85,22 @@
             background-color: #bdc3c7;
             color: #2c3e50;
             position: absolute;
+            right: 30px; /* Boshlanishida o'ngda turadi */
         }
     </style>
 </head>
 <body>
 
 <div class="box" id="mainBox">
-    <h2 id="question">Dunyodagi eng baxtli ayol kimligini bilasizmi? 🥰</h2>
+    <h2 id="question">1-Savol: Bugun charchadingizmi? 😊</h2>
     <div class="btn-container">
-        <button id="yesBtn" onclick="selectYes()">Men! 🙋‍♀️</button>
-        <button id="noBtn" onmouseover="flyAway()">Bilmayman</button>
+        <button id="yesBtn" onclick="nextQuestion()">Ha</button>
+        <button id="noBtn" onclick="nextQuestion()" onmouseover="handleMouseOver()">Yo'q</button>
     </div>
 </div>
 
 <script>
-    // Fondagi yurakchalarni yaratish
+    // Yurakchalar animatsiyasi
     function createHeart() {
         const heart = document.createElement('div');
         heart.classList.add('heart');
@@ -107,34 +110,66 @@
         heart.style.fontSize = Math.random() * 20 + 15 + 'px';
         document.body.appendChild(heart);
 
-        setTimeout(() => {
-            heart.remove();
-        }, 6000);
+        setTimeout(() => { heart.remove(); }, 6000);
     }
     setInterval(createHeart, 400);
 
-    // "Bilmayman" tugmasi yaqinlashganda qochib ketish funksiyasi
-    function flyAway() {
+    // Savollar ro'yxati
+    const questions = [
+        { q: "2-Savol: Shokolad yoki shirinliklar yegingiz kelyaptimi? 🍫", yes: "Juda ham", no: "Unchalikmas" },
+        { q: "3-Savol: Biror joyga borib aylanib kelamizmi? 🍕🍟", yes: "Ketdik!", no: "Uyda qolamiz" },
+        { q: "4-Savol: Oxirgi savol: Dunyodagi eng baxtli ayol kimligini bilasizmi? 🥰", yes: "Men! 🙋‍♀️", no: "Bilmayman" }
+    ];
+
+    let currentStep = 0;
+
+    function nextQuestion() {
+        const qText = document.getElementById('question');
+        const yesBtn = document.getElementById('yesBtn');
         const noBtn = document.getElementById('noBtn');
-        
-        const maxX = window.innerWidth - noBtn.offsetWidth - 50;
-        const maxY = window.innerHeight - noBtn.offsetHeight - 50;
-        
-        const randomX = Math.floor(Math.random() * maxX);
-        const randomY = Math.floor(Math.random() * maxY);
-        
-        noBtn.style.position = 'fixed';
-        noBtn.style.left = randomX + 'px';
-        noBtn.style.top = randomY + 'px';
+
+        // Agar oxirgi savol bo'lsa va "Men!" bosilgan bo'lsa, tugatish
+        if (currentStep === questions.length) {
+            showFinalMessage();
+            return;
+        }
+
+        // Keyingi savolni yuklash
+        if (currentStep < questions.length) {
+            qText.innerText = questions[currentStep].q;
+            yesBtn.innerText = questions[currentStep].yes;
+            noBtn.innerText = questions[currentStep].no;
+            currentStep++;
+        } else {
+            showFinalMessage();
+        }
     }
 
-    // "Men!" tugmasi bosilganda chiqadigan xabar
-    function selectYes() {
+    // Sichqoncha tugma ustiga kelganda (faqat oxirgi savolda qochadi)
+    function handleMouseOver() {
+        if (currentStep === questions.length) {
+            const noBtn = document.getElementById('noBtn');
+            
+            const maxX = window.innerWidth - noBtn.offsetWidth - 50;
+            const maxY = window.innerHeight - noBtn.offsetHeight - 50;
+            
+            const randomX = Math.floor(Math.random() * maxX);
+            const randomY = Math.floor(Math.random() * maxY);
+            
+            noBtn.style.position = 'fixed';
+            noBtn.style.left = randomX + 'px';
+            noBtn.style.top = randomY + 'px';
+        }
+    }
+
+    // Eng oxirgi shirin xabar
+    function showFinalMessage() {
         const box = document.getElementById('mainBox');
         box.innerHTML = `
             <h2 style="color: #ff416c;">To'g'ri topdingiz! 💖</h2>
-            <p style="font-size: 18px; color: #555; font-weight: 500;">
-                Chunki siz mening hayotimsiz va sizni juda ham yaxshi ko'raman! 🌹😘
+            <p style="font-size: 18px; color: #555; font-weight: 500; line-height: 1.5;">
+                Chunki siz mening hayotimsiz va men sizni doim baxtli qilishga harakat qilaman! 🌹😘<br><br>
+                Hamma savollarga javob berganingiz uchun rahmat! 😉
             </p>
         `;
     }
