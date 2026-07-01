@@ -2,7 +2,7 @@
 <html lang="uz">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <title>Siz uchun so'rovnoma! ❤️</title>
     <style>
         body {
@@ -27,7 +27,7 @@
         }
 
         @keyframes float {
-            0% { transform: translateY(0) rotate(0deg); opacity: 1; }
+            0 { transform: translateY(0) rotate(0deg); opacity: 1; }
             100% { transform: translateY(-105vh) rotate(360deg); opacity: 0; }
         }
 
@@ -38,7 +38,7 @@
             box-shadow: 0 15px 35px rgba(221, 74, 118, 0.3);
             text-align: center;
             position: relative;
-            width: 360px;
+            width: 320px;
             backdrop-filter: blur(5px);
             border: 2px solid rgba(255, 182, 193, 0.5);
             z-index: 10;
@@ -47,7 +47,7 @@
         h2 {
             color: #d63031;
             margin-bottom: 30px;
-            font-size: 24px;
+            font-size: 22px;
             line-height: 1.4;
             min-height: 70px;
             display: flex;
@@ -58,12 +58,13 @@
         .btn-container {
             display: flex;
             justify-content: space-around;
+            align-items: center;
             position: relative;
-            height: 50px;
+            height: 60px; /* Qochadigan tugmalar uchun quti ichida xavfsiz balandlik */
         }
 
         button {
-            padding: 12px 30px;
+            padding: 12px 25px;
             font-size: 16px;
             border: none;
             border-radius: 25px;
@@ -72,18 +73,16 @@
             box-shadow: 0 5px 10px rgba(0,0,0,0.1);
         }
 
-        /* Chap tomondagi tugma (asli ijobiy javoblar uchun edi) */
         #yesBtn {
             background: linear-gradient(135deg, #ff416c, #ff4b2b);
             color: white;
-            transition: all 0.1s ease;
+            transition: all 0.2s cubic-bezier(0.175, 0.885, 0.32, 1.275);
         }
 
-        /* O'ng tomondagi tugma (asli salbiy javoblar uchun edi) */
         #noBtn {
             background-color: #bdc3c7;
             color: #2c3e50;
-            transition: all 0.1s ease;
+            transition: all 0.2s cubic-bezier(0.175, 0.885, 0.32, 1.275);
         }
     </style>
 </head>
@@ -91,8 +90,7 @@
 
 <div class="box" id="mainBox">
     <h2 id="question">1-Savol: Bugun charchadingizmi? 😊</h2>
-    <div class="btn-container">
-        <!-- onmouseover va ontouchstart hodisalari qochishni boshqaradi -->
+    <div class="btn-container" id="btnContainer">
         <button id="yesBtn" onclick="yesBtnClicked(event)" onmouseover="flyAwayYes(event)" ontouchstart="flyAwayYes(event)">Ha</button>
         <button id="noBtn" onclick="noBtnClicked(event)" onmouseover="flyAwayNo(event)" ontouchstart="flyAwayNo(event)">Yo'q</button>
     </div>
@@ -112,7 +110,7 @@
     }
     setInterval(createHeart, 400);
 
-    // Savollar tartibi va qaysi tugma qochishi kerakligi haqida ma'lumot
+    // Savollar ro'yxati
     const questions = [
         { q: "1-Savol: Bugun charchadingizmi? 😊", yes: "Ha", no: "Yo'q" },
         { q: "2-Savol: Shokolad yoki shirinliklar yegingiz kelyaptimi? 🍫", yes: "Juda ham", no: "Unchalikmas" },
@@ -122,13 +120,15 @@
 
     let currentStep = 0;
 
-    // Har safar savol o'zgarganda tugmalarning joylashuvini asliga qaytarish
+    // Har safar yangi savolga o'tganda tugmalar joylashuvini dastlabki holatga keltirish
     function resetButtons() {
         const yesBtn = document.getElementById('yesBtn');
         const noBtn = document.getElementById('noBtn');
         
         yesBtn.style.position = 'static';
+        yesBtn.style.transform = 'none';
         noBtn.style.position = 'static';
+        noBtn.style.transform = 'none';
     }
 
     function nextQuestion() {
@@ -144,7 +144,6 @@
         noBtn.innerText = questions[currentStep].no;
     }
 
-    // Chap tomondagi tugma bosilganda (Faqat 4-savolda bosilishi kerak)
     function yesBtnClicked(event) {
         if (currentStep < 3) {
             event.preventDefault();
@@ -154,7 +153,7 @@
         }
     }
 
-    // O'ng tomondagi tugma bosilganda (1, 2, 3-savollarda keyingisiga o'tkazadi, 4-savolda esa qochadi)
+    // O'ng tomondagi tugma bosilganda
     function noBtnClicked(event) {
         if (currentStep === 3) {
             event.preventDefault();
@@ -164,33 +163,37 @@
         }
     }
 
-    // Chap tomondagi ijobiy tugmalarni qochirish (1, 2, 3-savollar uchun)
+    // 1, 2, 3-savollarda "Ha" (ijobiy) javoblarni quti ichida qochirish
     function flyAwayYes(event) {
         if (currentStep < 3) {
             if (event) event.preventDefault(); 
             const yesBtn = document.getElementById('yesBtn');
-            randomMove(yesBtn);
+            boxInsideMove(yesBtn);
         }
     }
 
-    // O'ng tomondagi "Bilmayman" tugmasini qochirish (Faqat 4-savol uchun)
+    // 4-savolda "Bilmayman" tugmasini quti ichida qochirish
     function flyAwayNo(event) {
         if (currentStep === 3) {
             if (event) event.preventDefault(); 
             const noBtn = document.getElementById('noBtn');
-            randomMove(noBtn);
+            boxInsideMove(noBtn);
         }
     }
 
-    // Umumiy tasodifiy harakatlantirish funksiyasi
-    function randomMove(element) {
-        const maxX = window.innerWidth - element.offsetWidth - 40;
-        const maxY = window.innerHeight - element.offsetHeight - 40;
+    // Tugmani faqat oq quti (btn-container) ichida harakatlantirish
+    function boxInsideMove(element) {
+        const container = document.getElementById('btnContainer');
         
-        const randomX = Math.max(20, Math.floor(Math.random() * maxX));
-        const randomY = Math.max(20, Math.floor(Math.random() * maxY));
+        // Tugma quti chegarasidan chiqib ketmasligi uchun maksimal kenglik va balandlik
+        const maxX = container.clientWidth - element.offsetWidth;
+        const maxY = container.clientHeight - element.offsetHeight;
         
-        element.style.position = 'fixed';
+        // Tasodifiy yangi nuqtalar (faqat shu konteyner ichida)
+        const randomX = Math.floor(Math.random() * maxX);
+        const randomY = Math.floor(Math.random() * (maxY + 10)) - 5; // Biroz yuqori-pastga harakat
+        
+        element.style.position = 'absolute';
         element.style.left = randomX + 'px';
         element.style.top = randomY + 'px';
     }
