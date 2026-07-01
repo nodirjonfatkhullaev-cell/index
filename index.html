@@ -23,6 +23,7 @@
             font-size: 24px;
             animation: float 6s linear infinite;
             bottom: -50px;
+            pointer-events: none;
         }
 
         @keyframes float {
@@ -68,24 +69,21 @@
             border-radius: 25px;
             cursor: pointer;
             font-weight: bold;
-            transition: all 0.2s;
             box-shadow: 0 5px 10px rgba(0,0,0,0.1);
         }
 
+        /* Chap tomondagi tugma (asli ijobiy javoblar uchun edi) */
         #yesBtn {
             background: linear-gradient(135deg, #ff416c, #ff4b2b);
             color: white;
+            transition: all 0.1s ease;
         }
 
-        #yesBtn:hover {
-            transform: scale(1.05);
-        }
-
+        /* O'ng tomondagi tugma (asli salbiy javoblar uchun edi) */
         #noBtn {
             background-color: #bdc3c7;
             color: #2c3e50;
-            position: absolute;
-            right: 30px; /* Boshlanishida o'ngda turadi */
+            transition: all 0.1s ease;
         }
     </style>
 </head>
@@ -94,8 +92,9 @@
 <div class="box" id="mainBox">
     <h2 id="question">1-Savol: Bugun charchadingizmi? 😊</h2>
     <div class="btn-container">
-        <button id="yesBtn" onclick="nextQuestion()">Ha</button>
-        <button id="noBtn" onclick="nextQuestion()" onmouseover="handleMouseOver()">Yo'q</button>
+        <!-- onmouseover va ontouchstart hodisalari qochishni boshqaradi -->
+        <button id="yesBtn" onclick="yesBtnClicked(event)" onmouseover="flyAwayYes(event)" ontouchstart="flyAwayYes(event)">Ha</button>
+        <button id="noBtn" onclick="noBtnClicked(event)" onmouseover="flyAwayNo(event)" ontouchstart="flyAwayNo(event)">Yo'q</button>
     </div>
 </div>
 
@@ -109,60 +108,93 @@
         heart.style.animationDuration = Math.random() * 3 + 3 + 's';
         heart.style.fontSize = Math.random() * 20 + 15 + 'px';
         document.body.appendChild(heart);
-
         setTimeout(() => { heart.remove(); }, 6000);
     }
     setInterval(createHeart, 400);
 
-    // Savollar ro'yxati
+    // Savollar tartibi va qaysi tugma qochishi kerakligi haqida ma'lumot
     const questions = [
+        { q: "1-Savol: Bugun charchadingizmi? 😊", yes: "Ha", no: "Yo'q" },
         { q: "2-Savol: Shokolad yoki shirinliklar yegingiz kelyaptimi? 🍫", yes: "Juda ham", no: "Unchalikmas" },
         { q: "3-Savol: Biror joyga borib aylanib kelamizmi? 🍕🍟", yes: "Ketdik!", no: "Uyda qolamiz" },
-        { q: "4-Savol: Oxirgi savol: Dunyodagi eng baxtli ayol kimligini bilasizmi? 🥰", yes: "Men! 🙋‍♀️", no: "Bilmayman" }
+        { q: "4-Savol: Dunyodagi eng baxtli ayol kimligini bilasizmi? 🥰", yes: "Men! 🙋‍♀️", no: "Bilmayman" }
     ];
 
     let currentStep = 0;
 
+    // Har safar savol o'zgarganda tugmalarning joylashuvini asliga qaytarish
+    function resetButtons() {
+        const yesBtn = document.getElementById('yesBtn');
+        const noBtn = document.getElementById('noBtn');
+        
+        yesBtn.style.position = 'static';
+        noBtn.style.position = 'static';
+    }
+
     function nextQuestion() {
+        currentStep++;
+        resetButtons();
+
         const qText = document.getElementById('question');
         const yesBtn = document.getElementById('yesBtn');
         const noBtn = document.getElementById('noBtn');
 
-        // Agar oxirgi savol bo'lsa va "Men!" bosilgan bo'lsa, tugatish
-        if (currentStep === questions.length) {
-            showFinalMessage();
-            return;
-        }
+        qText.innerText = questions[currentStep].q;
+        yesBtn.innerText = questions[currentStep].yes;
+        noBtn.innerText = questions[currentStep].no;
+    }
 
-        // Keyingi savolni yuklash
-        if (currentStep < questions.length) {
-            qText.innerText = questions[currentStep].q;
-            yesBtn.innerText = questions[currentStep].yes;
-            noBtn.innerText = questions[currentStep].no;
-            currentStep++;
+    // Chap tomondagi tugma bosilganda (Faqat 4-savolda bosilishi kerak)
+    function yesBtnClicked(event) {
+        if (currentStep < 3) {
+            event.preventDefault();
+            flyAwayYes(event);
         } else {
             showFinalMessage();
         }
     }
 
-    // Sichqoncha tugma ustiga kelganda (faqat oxirgi savolda qochadi)
-    function handleMouseOver() {
-        if (currentStep === questions.length) {
-            const noBtn = document.getElementById('noBtn');
-            
-            const maxX = window.innerWidth - noBtn.offsetWidth - 50;
-            const maxY = window.innerHeight - noBtn.offsetHeight - 50;
-            
-            const randomX = Math.floor(Math.random() * maxX);
-            const randomY = Math.floor(Math.random() * maxY);
-            
-            noBtn.style.position = 'fixed';
-            noBtn.style.left = randomX + 'px';
-            noBtn.style.top = randomY + 'px';
+    // O'ng tomondagi tugma bosilganda (1, 2, 3-savollarda keyingisiga o'tkazadi, 4-savolda esa qochadi)
+    function noBtnClicked(event) {
+        if (currentStep === 3) {
+            event.preventDefault();
+            flyAwayNo(event);
+        } else {
+            nextQuestion();
         }
     }
 
-    // Eng oxirgi shirin xabar
+    // Chap tomondagi ijobiy tugmalarni qochirish (1, 2, 3-savollar uchun)
+    function flyAwayYes(event) {
+        if (currentStep < 3) {
+            if (event) event.preventDefault(); 
+            const yesBtn = document.getElementById('yesBtn');
+            randomMove(yesBtn);
+        }
+    }
+
+    // O'ng tomondagi "Bilmayman" tugmasini qochirish (Faqat 4-savol uchun)
+    function flyAwayNo(event) {
+        if (currentStep === 3) {
+            if (event) event.preventDefault(); 
+            const noBtn = document.getElementById('noBtn');
+            randomMove(noBtn);
+        }
+    }
+
+    // Umumiy tasodifiy harakatlantirish funksiyasi
+    function randomMove(element) {
+        const maxX = window.innerWidth - element.offsetWidth - 40;
+        const maxY = window.innerHeight - element.offsetHeight - 40;
+        
+        const randomX = Math.max(20, Math.floor(Math.random() * maxX));
+        const randomY = Math.max(20, Math.floor(Math.random() * maxY));
+        
+        element.style.position = 'fixed';
+        element.style.left = randomX + 'px';
+        element.style.top = randomY + 'px';
+    }
+
     function showFinalMessage() {
         const box = document.getElementById('mainBox');
         box.innerHTML = `
