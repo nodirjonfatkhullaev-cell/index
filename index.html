@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Siz uchun maxsus savol!</title>
+    <style>
+        body {
+            font-family: 'Arial', sans-serif;
+            background: linear-gradient(135deg, #74ebd5, #9ecefa);
+            height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            margin: 0;
+            overflow: hidden;
+        }
+        .box {
+            background: white;
+            padding: 40px;
+            border-radius: 15px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.2);
+            text-align: center;
+            position: relative;
+            width: 350px;
+        }
+        h2 {
+            color: #333;
+            margin-bottom: 30px;
+        }
+        .btn-container {
+            display: flex;
+            justify-content: space-around;
+            position: relative;
+            height: 50px;
+        }
+        button {
+            padding: 12px 25px;
+            font-size: 16px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: transform 0.1s;
+        }
+        #yesBtn {
+            background-color: #2ecc71;
+            color: white;
+        }
+        #noBtn {
+            background-color: #e74c3c;
+            color: white;
+            position: absolute;
+        }
+    </style>
+</head>
+<body>
+
+<div class="box" id="mainBox">
+    <h2 id="question">Sen ahmoqmisang? 😂</h2>
+    <div class="btn-container">
+        <button id="yesBtn" onclick="selectYes()">Ha, albatta!</button>
+        <button id="noBtn" onmouseover="flyAway()">Yo'q</button>
+    </div>
+</div>
+
+<script>
+    // "Yo'q" tugmasi yaqinlashganda qochib ketish funksiyasi
+    function flyAway() {
+        const noBtn = document.getElementById('noBtn');
+        
+        // Ekran o'lchamidan chiqib ketmasligi uchun chegaralarni hisoblash
+        const maxX = window.innerWidth - noBtn.offsetWidth - 50;
+        const maxY = window.innerHeight - noBtn.offsetHeight - 50;
+        
+        // Tasodifiy yangi koordinatalar
+        const randomX = Math.floor(Math.random() * maxX);
+        const randomY = Math.floor(Math.random() * maxY);
+        
+        // Tugmani mutloq pozitsiyaga o'tkazish va ko'chirish
+        noBtn.style.position = 'fixed';
+        noBtn.style.left = randomX + 'px';
+        noBtn.style.top = randomY + 'px';
+    }
+
+    // "Ha" tugmasi bosilganda chiqadigan xabar
+    function selectYes() {
+        const box = document.getElementById('mainBox');
+        box.innerHTML = "<h2>Tan olganing uchun rahmat! Buni hamma bilardi o'zi... 😜🤖</h2>";
+    }
+</script>
+
+</body>
+</html>
