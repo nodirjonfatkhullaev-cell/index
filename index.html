@@ -3,53 +3,85 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Siz uchun maxsus savol!</title>
+    <title>Siz uchun maxsus savol! ❤️</title>
     <style>
         body {
             font-family: 'Arial', sans-serif;
-            background: linear-gradient(135deg, #74ebd5, #9ecefa);
+            /* Romantik chiroyli pushti gradient fon */
+            background: linear-gradient(135deg, #ff9a9e 0%, #fecfef 99%, #fecfef 100%);
             height: 100vh;
             display: flex;
             justify-content: center;
             align-items: center;
             margin: 0;
             overflow: hidden;
+            position: relative;
         }
+
+        /* Orqa fondagi suzib yuruvchi yurakchalar uchun */
+        .heart {
+            position: absolute;
+            color: rgba(255, 255, 255, 0.4);
+            font-size: 24px;
+            animation: float 6s linear infinite;
+            bottom: -50px;
+        }
+
+        @keyframes float {
+            0% { transform: translateY(0) rotate(0deg); opacity: 1; }
+            100% { transform: translateY(-105vh) rotate(360deg); opacity: 0; }
+        }
+
         .box {
-            background: white;
+            background: rgba(255, 255, 255, 0.9);
             padding: 40px;
-            border-radius: 15px;
-            box-shadow: 0 10px 25px rgba(0,0,0,0.2);
+            border-radius: 20px;
+            box-shadow: 0 15px 35px rgba(221, 74, 118, 0.3);
             text-align: center;
             position: relative;
-            width: 350px;
+            width: 360px;
+            backdrop-filter: blur(5px);
+            border: 2px solid rgba(255, 182, 193, 0.5);
+            z-index: 10;
         }
+
         h2 {
-            color: #333;
+            color: #d63031;
             margin-bottom: 30px;
+            font-size: 24px;
+            line-height: 1.4;
         }
+
         .btn-container {
             display: flex;
             justify-content: space-around;
             position: relative;
             height: 50px;
         }
+
         button {
-            padding: 12px 25px;
+            padding: 12px 30px;
             font-size: 16px;
             border: none;
-            border-radius: 8px;
+            border-radius: 25px;
             cursor: pointer;
             font-weight: bold;
-            transition: transform 0.1s;
+            transition: all 0.2s;
+            box-shadow: 0 5px 10px rgba(0,0,0,0.1);
         }
+
         #yesBtn {
-            background-color: #2ecc71;
+            background: linear-gradient(135deg, #ff416c, #ff4b2b);
             color: white;
         }
+
+        #yesBtn:hover {
+            transform: scale(1.05);
+        }
+
         #noBtn {
-            background-color: #e74c3c;
-            color: white;
+            background-color: #bdc3c7;
+            color: #2c3e50;
             position: absolute;
         }
     </style>
@@ -57,36 +89,54 @@
 <body>
 
 <div class="box" id="mainBox">
-    <h2 id="question">Sen ahmoqmisang? 😂</h2>
+    <h2 id="question">Dunyodagi eng baxtli ayol kimligini bilasizmi? 🥰</h2>
     <div class="btn-container">
-        <button id="yesBtn" onclick="selectYes()">Ha, albatta!</button>
-        <button id="noBtn" onmouseover="flyAway()">Yo'q</button>
+        <button id="yesBtn" onclick="selectYes()">Men! 🙋‍♀️</button>
+        <button id="noBtn" onmouseover="flyAway()">Bilmayman</button>
     </div>
 </div>
 
 <script>
-    // "Yo'q" tugmasi yaqinlashganda qochib ketish funksiyasi
+    // Fondagi yurakchalarni yaratish
+    function createHeart() {
+        const heart = document.createElement('div');
+        heart.classList.add('heart');
+        heart.innerHTML = '❤️';
+        heart.style.left = Math.random() * 100 + 'vw';
+        heart.style.animationDuration = Math.random() * 3 + 3 + 's';
+        heart.style.fontSize = Math.random() * 20 + 15 + 'px';
+        document.body.appendChild(heart);
+
+        setTimeout(() => {
+            heart.remove();
+        }, 6000);
+    }
+    setInterval(createHeart, 400);
+
+    // "Bilmayman" tugmasi yaqinlashganda qochib ketish funksiyasi
     function flyAway() {
         const noBtn = document.getElementById('noBtn');
         
-        // Ekran o'lchamidan chiqib ketmasligi uchun chegaralarni hisoblash
         const maxX = window.innerWidth - noBtn.offsetWidth - 50;
         const maxY = window.innerHeight - noBtn.offsetHeight - 50;
         
-        // Tasodifiy yangi koordinatalar
         const randomX = Math.floor(Math.random() * maxX);
         const randomY = Math.floor(Math.random() * maxY);
         
-        // Tugmani mutloq pozitsiyaga o'tkazish va ko'chirish
         noBtn.style.position = 'fixed';
         noBtn.style.left = randomX + 'px';
         noBtn.style.top = randomY + 'px';
     }
 
-    // "Ha" tugmasi bosilganda chiqadigan xabar
+    // "Men!" tugmasi bosilganda chiqadigan xabar
     function selectYes() {
         const box = document.getElementById('mainBox');
-        box.innerHTML = "<h2>Tan olganing uchun rahmat! Buni hamma bilardi o'zi... 😜🤖</h2>";
+        box.innerHTML = `
+            <h2 style="color: #ff416c;">To'g'ri topdingiz! 💖</h2>
+            <p style="font-size: 18px; color: #555; font-weight: 500;">
+                Chunki siz mening hayotimsiz va sizni juda ham yaxshi ko'raman! 🌹😘
+            </p>
+        `;
     }
 </script>
 
